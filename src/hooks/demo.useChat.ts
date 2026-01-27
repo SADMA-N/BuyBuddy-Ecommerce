@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { useLiveQuery } from '@tanstack/react-db'
 
-import { messagesCollection, type Message } from '@/db-collections'
-
 import type { Collection } from '@tanstack/react-db'
+import type {Message} from '@/db-collections';
+import {  messagesCollection } from '@/db-collections'
+
 
 function useStreamConnection(
   url: string,
@@ -23,14 +24,15 @@ function useStreamConnection(
       }
 
       const decoder = new TextDecoder()
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       while (true) {
         const { done, value } = await reader.read()
         if (done) break
-        for (const chunk of decoder
+        for (const chunkStr of decoder
           .decode(value, { stream: true })
           .split('\n')
-          .filter((chunk) => chunk.length > 0)) {
-          collection.insert(JSON.parse(chunk))
+          .filter((c) => c.length > 0)) {
+          collection.insert(JSON.parse(chunkStr))
         }
       }
     }
@@ -58,5 +60,5 @@ export function useMessages() {
     })),
   )
 
-  return messages as Message[]
+  return messages as Array<Message>
 }
